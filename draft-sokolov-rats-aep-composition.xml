@@ -19,7 +19,10 @@
        experiment-specific PCR Reference Value and the event-log replay deployment pattern,
        and makes nonce comparison mandatory for a future profile claiming same-window freshness.
        Section 16 is unchanged from -05. The editor source was refreshed on
-       2026-08-31 to cite the published -01 revision of VACR. -->
+       2026-08-31 to cite the published -01 revision of VACR.
+       -07 states how this document relates to the implemented AEP Record format (new
+       Section 5.1), records that the published AEP Record vectors do not yet meet the
+       Section 11 requirement, and records the upstream fix of the freshness gap in 14.1. -->
 <rfc xmlns:xi="http://www.w3.org/2001/XInclude" ipr="trust200902" docName="draft-sokolov-rats-aep-composition-latest" category="info" submissionType="IETF" version="3">
   <!-- xml2rfc v2v3 conversion 3.34.0 -->
   <front>
@@ -35,7 +38,7 @@
         <email>anton.sokolov@tyche.institute</email>
       </address>
     </author>
-    <date year="2026" month="August" day="31"/>
+    <date year="2026" month="December" day="1"/>
     <area>Security</area>
     <workgroup>Remote ATtestation ProcedureS (RATS)</workgroup>
     <keyword>attestation</keyword>
@@ -46,7 +49,8 @@
       <t>This document sketches a composition pattern in which an application-layer "action evidence package"
 (AEP) -- a signed action record that can be hash-linked to earlier records and that reports an action taken
 by an automated (for example, AI-agent) system, the authority under which it was taken, and its outcome -- is treated as Evidence in the sense of the RATS
-Architecture (RFC 9334) and bound to platform Evidence produced by a hardware root of trust. The intent is
+Architecture (RFC 9334) and bound, through a separate claims set, to platform Evidence produced by a
+hardware root of trust. The intent is
 that a single Verifier, or a composition of Verifiers, can appraise both the platform state and the
 application-layer record together, and emit an Attestation Result that a Relying Party can use to reason
 about <em>what an automated system reports it did</em> and <em>the appraised state of the platform associated
@@ -150,6 +154,37 @@ or a distributed audit record such as <xref target="I-D.kuehlewind-audit-archite
 submodule only when encoded as one of the submodule forms permitted by <xref target="RFC9711"/>; otherwise it
 can be referenced by a separately defined integrity-protected digest. It is not copied wholesale into every
 claim.</t>
+      <section anchor="aep-record-format">
+        <name>Relationship to the Implemented AEP Record Format</name>
+        <t>The AEP Record that current implementations produce is a ZIP archive identified by
+<tt>application/vnd.aep+zip</tt>. Its entries, the bytes it signs, its signature algorithm, and its
+verification steps are described in <xref target="AEP-FORMAT"/>, not in this document. This document adds no
+entry to that archive and does not change how it is verified. To check an AEP Record, an implementer needs
+<xref target="AEP-FORMAT"/>; this document alone is not enough. Four consequences follow.</t>
+        <dl newline="true">
+          <dt>Platform Evidence</dt>
+          <dd><t>The AEP Record has no entry for platform Evidence or for a digest of it. The binding to platform
+Evidence is the aep_platform_evidence_ref claim of the AEP Evidence Claims-Set, which is a separate payload
+(<xref target="composition-with-rats"/>, item 2). A Verifier that checks only the AEP Record checks nothing
+about the platform binding.</t></dd>
+          <dt>Claims</dt>
+          <dd><t>None of the claims in <xref target="aep-claim-vocabulary"/> is a member of the AEP Record
+metadata, and none of the vectors published with <xref target="AEP-FORMAT"/> carries one. A profile that composes an AEP Record with platform
+Evidence states, for each digest claim, the exact bytes it covers, for example a named archive entry. This
+revision does not fix that mapping.</t></dd>
+          <dt>Signature</dt>
+          <dd><t><xref target="AEP-FORMAT"/> specifies the AEP Record signature as RSASSA-PKCS1-v1_5 with
+SHA-256 <xref target="RFC8017"/> over the exact bytes of the <tt>canonical.bin</tt> entry, encoded in base64,
+with the verification key carried as a PEM SubjectPublicKeyInfo. That signature protects the AEP Record. It is
+not the protection mechanism of the AEP Evidence Claims-Set, which <xref target="aep-claim-vocabulary"/> leaves
+to a complete profile.</t></dd>
+          <dt>Archive</dt>
+          <dd><t><xref target="AEP-FORMAT"/> fixes the entry names, the rules for names, and size limits. It does
+not state which ZIP features a reader must accept, such as compression methods, ZIP64 extensions, data
+descriptors, or encryption. Two readers can therefore disagree at the first verification step about the same
+bytes. A complete profile needs to state these features.</t></dd>
+        </dl>
+      </section>
     </section>
     <section anchor="aep-claim-vocabulary">
       <name>Provisional AEP EAT Claim Vocabulary</name>
@@ -233,7 +268,8 @@ Reference Integrity Manifest <xref target="I-D.ietf-rats-corim"/>) and Endorseme
         <li>
           <t>The AEP Record and an EAT carrying the AEP Evidence Claims-Set are distinct payloads. When an AEP
 Record is carried in a Record CMW, either standalone or as an entry of a Collection CMW,
-<tt>application/vnd.aep+zip</tt> is the Record CMW's <tt>type</tt> value. An EAT whose Claims-Set carries the
+<tt>application/vnd.aep+zip</tt> is the Record CMW's <tt>type</tt> value; <xref target="aep-record-format"/>
+describes how that record relates to this document. An EAT whose Claims-Set carries the
 AEP Evidence claims is identified by the applicable EAT media type defined by <xref target="RFC9782"/>, such
 as <tt>application/eat+cwt</tt> or <tt>application/eat+jwt</tt>; when carried in a Record CMW, that media type
 is its <tt>type</tt> value. A future complete profile selects the EAT encoding and protection according to
@@ -358,6 +394,14 @@ AR4SI and authorisation verdicts are separate.</t></dd>
       <t>Each vector must identify the exact input bytes, expected layer of rejection, expected EAR fields when an
 EAR is produced, and expected application decision. A single boolean "valid" result is insufficient for
 cross-implementation diagnosis.</t>
+      <t>The AEP Record vectors published with <xref target="AEP-FORMAT"/> do not yet meet this requirement. Each
+carries a boolean verdict and, for an invalid vector, one diagnostic line that is not part of the contract.
+They cover the AEP Record only, not the composition cases V1 to V6 above. A vector set for this composition
+names the expected layer of rejection with a fixed value. This revision suggests these values:
+<tt>record-structure</tt> (archive and entries), <tt>record-integrity</tt> (canonical bytes, digest, and
+signature), <tt>signer-identity</tt>, <tt>platform-evidence</tt>, <tt>binding</tt> (a digest in the AEP
+Evidence Claims-Set does not match its object), <tt>result-applicability</tt>, and
+<tt>application-policy</tt>.</t>
     </section>
     <section anchor="feasibility-note">
       <name>Prototype Observations (Informative)</name>
@@ -450,7 +494,8 @@ every Relying Party should receive the underlying conversation or authority obje
 entry of a Collection CMW <xref target="RFC9999"/>, was registered in the vendor tree of the "Media Types" registry
 on 2026-08-17, independently of this document; the change controller is Tyche Institute. Registration in the vendor
 tree records a name and the party that controls it. It is not an IETF consensus action, and it implies no review of
-this document, nor of the format the name identifies.</t>
+this document, nor of the format the name identifies. That format is described in <xref target="AEP-FORMAT"/>;
+see <xref target="aep-record-format"/>.</t>
       <t>If a future revision requests registered EAT claim labels for the provisional vocabulary of
 <xref target="aep-claim-vocabulary"/>, the corresponding registrations would appear here.</t>
     </section>
@@ -674,6 +719,28 @@ this document, nor of the format the name identifies.</t>
           </front>
           <seriesInfo name="Internet-Draft" value="draft-kuehlewind-audit-architecture-00"/>
         </reference>
+        <reference anchor="RFC8017" target="https://www.rfc-editor.org/info/rfc8017">
+          <front>
+            <title>PKCS #1: RSA Cryptography Specifications Version 2.2</title>
+            <author initials="K." surname="Moriarty" fullname="K. Moriarty" role="editor"/>
+            <author initials="B." surname="Kaliski" fullname="B. Kaliski"/>
+            <author initials="J." surname="Jonsson" fullname="J. Jonsson"/>
+            <author initials="A." surname="Rusch" fullname="A. Rusch"/>
+            <date month="November" year="2016"/>
+          </front>
+          <seriesInfo name="RFC" value="8017"/>
+          <seriesInfo name="DOI" value="10.17487/RFC8017"/>
+        </reference>
+        <reference anchor="AEP-FORMAT" target="https://github.com/tyche-institute/eatf-verifier/blob/402defd2aa5f3784104eed935767639af2675206/docs/aep-format.md">
+          <front>
+            <title>Implemented .aep package format</title>
+            <author>
+              <organization>Tyche Institute</organization>
+            </author>
+            <date day="15" month="November" year="2026"/>
+          </front>
+          <refcontent>eatf-verifier, docs/aep-format.md, commit 402defd2aa5f</refcontent>
+        </reference>
         <reference anchor="ZENODO-AEP" target="https://doi.org/10.5281/zenodo.20818671">
           <front>
             <title>Hardware-rooted attestation for AI-agent evidence: composing IETF RATS with action evidence packages</title>
@@ -687,7 +754,9 @@ this document, nor of the format the name identifies.</t>
     </references>
     <section numbered="false" anchor="acknowledgements">
       <name>Acknowledgements</name>
-      <t>Thanks to the Veraison community for the discussion that prompted this sketch. The author thanks Yogesh Deshpande and Flavien Solt of Project Veraison for the triage and fix of the freshness gap described in <xref target="sec-freshness"/>.</t>
+      <t>Thanks to the Veraison community for the discussion that prompted this sketch. The author thanks Yogesh Deshpande and Flavien Solt of Project Veraison for the triage and fix of the freshness gap described in <xref target="sec-freshness"/>. Abdel Fane
+(OpenA2A) built a second AEP Record verifier from the documents alone; his list of the places where he had to
+guess led to <xref target="aep-record-format"/> and to the last paragraph of <xref target="test-vectors"/>.</t>
     </section>
   </back>
 </rfc>
