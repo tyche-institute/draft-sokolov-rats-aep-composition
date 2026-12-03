@@ -358,6 +358,17 @@ service-side Action Records described by <xref target="I-D.kuehlewind-audit-arch
 grounded because each acceptance and refusal condition corresponds to an observable claim or adjacent
 record; it does not require disclosure of a model's internal reasoning.</t>
     </section>
+    <section anchor="statute-use-case">
+      <name>Grounded Use Case: A Statute That Asks for Evidence of a Human Decision</name>
+      <t>Directive (EU) 2024/2831 <xref target="EU-PWD"/>, Article 10(5), requires that a decision to restrict,
+suspend or terminate a person's contractual relationship or account be taken by a human being; Article 11
+adds written reasons and human review on request. The Estonian Platvormitöö seadus (Riigikogu bill 1003 SE,
+adopted 18 November 2026) <xref target="EE-PWA"/>, § 12(6), prohibits taking such a decision solely by an
+automated system. A Relying Party, a labour inspectorate or a court, asks for Evidence that a named natural
+person, holding authority to override the system, took a decision the system prepared, and when. An AEP binds
+the system output, the authorising principal, the human action and the outcome, so the Verifier need not rely
+on the platform's operational log alone.</t>
+    </section>
     <section anchor="test-vectors">
       <name>Test Vectors</name>
       <t>An implementation experiment should publish positive and negative vectors for at least the following
@@ -748,6 +759,25 @@ see <xref target="aep-record-format"/>.</t>
               <organization/>
             </author>
             <date month="July" year="2026"/>
+          </front>
+        </reference>
+        <reference anchor="EU-PWD" target="https://eur-lex.europa.eu/eli/dir/2024/2831/oj">
+          <front>
+            <title>Directive (EU) 2024/2831 of the European Parliament and of the Council on improving working conditions in platform work</title>
+            <author>
+              <organization>European Parliament and Council of the European Union</organization>
+            </author>
+            <date day="11" month="November" year="2024"/>
+          </front>
+          <seriesInfo name="OJ L" value="2024/2831"/>
+        </reference>
+        <reference anchor="EE-PWA">
+          <front>
+            <title>Platvormitöö seadus (Platform Work Act), Riigikogu bill 1003 SE, adopted 18 November 2026</title>
+            <author>
+              <organization>Riigikogu</organization>
+            </author>
+            <date day="18" month="November" year="2026"/>
           </front>
         </reference>
       </references>
