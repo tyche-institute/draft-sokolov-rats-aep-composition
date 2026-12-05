@@ -362,8 +362,8 @@ record; it does not require disclosure of a model's internal reasoning.</t>
       <name>Grounded Use Case: A Statute That Asks for Evidence of a Human Decision</name>
       <t>Directive (EU) 2024/2831 <xref target="EU-PWD"/>, Article 10(5), requires that a decision to restrict,
 suspend or terminate a person's contractual relationship or account be taken by a human being; Article 11
-adds written reasons and human review on request. The Estonian Platvormitöö seadus (Riigikogu bill 1003 SE,
-adopted 18 November 2026) <xref target="EE-PWA"/>, § 12(6), prohibits taking such a decision solely by an
+adds written reasons and human review on request. The Estonian Platvormitöö seadus (adopted
+18 November 2026, published as RT I, 05.12.2026, 1) <xref target="EE-PWA"/>, § 12(6), prohibits taking such a decision solely by an
 automated system. A Relying Party, a labour inspectorate or a court, asks for Evidence that a named natural
 person, holding authority to override the system, took a decision the system prepared, and when. An AEP binds
 the system output, the authorising principal, the human action and the outcome, so the Verifier need not rely
@@ -771,14 +771,15 @@ see <xref target="aep-record-format"/>.</t>
           </front>
           <seriesInfo name="OJ L" value="2024/2831"/>
         </reference>
-        <reference anchor="EE-PWA">
+        <reference anchor="EE-PWA" target="https://www.riigiteataja.ee/akt/105122026001">
           <front>
-            <title>Platvormitöö seadus (Platform Work Act), Riigikogu bill 1003 SE, adopted 18 November 2026</title>
+            <title>Platvormitöö seadus (Platform Work Act)</title>
             <author>
               <organization>Riigikogu</organization>
             </author>
             <date day="18" month="November" year="2026"/>
           </front>
+          <seriesInfo name="Riigi Teataja" value="RT I, 05.12.2026, 1"/>
         </reference>
       </references>
     </references>
