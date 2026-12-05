@@ -10,7 +10,8 @@
        This document sketches a composition pattern in which an application-layer "action evidence package"
 (AEP) -- a signed action record that can be hash-linked to earlier records and that reports an action taken
 by an automated (for example, AI-agent) system, the authority under which it was taken, and its outcome -- is treated as Evidence in the sense of the RATS
-Architecture (RFC 9334) and bound to platform Evidence produced by a hardware root of trust. The intent is
+Architecture (RFC 9334) and bound, through a separate claims set, to platform Evidence produced by a
+hardware root of trust. The intent is
 that a single Verifier, or a composition of Verifiers, can appraise both the platform state and the
 application-layer record together, and emit an Attestation Result that a Relying Party can use to reason
 about  what an automated system reports it did  and  the appraised state of the platform associated
@@ -19,26 +20,26 @@ observed fact; it prevents the Relying Party from having to rely on an unbound o
 is an individual sketch intended to ask the working group whether the pattern is already covered by existing
 mechanisms or warrants a short document. 
     ' name="description">
-<meta content="xml2rfc 3.34.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="attestation" name="keyword">
 <meta content="evidence" name="keyword">
 <meta content="AI agents" name="keyword">
 <meta content="accountability" name="keyword">
 <meta content="draft-sokolov-rats-aep-composition-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.1
-    Python 3.14.8
-    ConfigArgParse 1.8.0
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.12.2
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-sokolov-rats-aep-composition.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1039,7 +1040,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1054,11 +1055,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">AEP over RATS</td>
-<td class="right">August 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Sokolov</td>
-<td class="center">Expires 4 March 2027</td>
+<td class="center">Expires 8 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1071,12 +1072,12 @@ svg {
 <dd class="internet-draft">draft-sokolov-rats-aep-composition-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-08-31" class="published">31 August 2026</time>
+<time datetime="2026-12-05" class="published">5 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-03-04">4 March 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-08">8 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1092,7 +1093,8 @@ svg {
 <p id="section-abstract-1">This document sketches a composition pattern in which an application-layer "action evidence package"
 (AEP) -- a signed action record that can be hash-linked to earlier records and that reports an action taken
 by an automated (for example, AI-agent) system, the authority under which it was taken, and its outcome -- is treated as Evidence in the sense of the RATS
-Architecture (RFC 9334) and bound to platform Evidence produced by a hardware root of trust. The intent is
+Architecture (RFC 9334) and bound, through a separate claims set, to platform Evidence produced by a
+hardware root of trust. The intent is
 that a single Verifier, or a composition of Verifiers, can appraise both the platform state and the
 application-layer record together, and emit an Attestation Result that a Relying Party can use to reason
 about <em>what an automated system reports it did</em> and <em>the appraised state of the platform associated
@@ -1120,7 +1122,7 @@ mechanisms or warrants a short document.<a href="#section-abstract-1" class="pil
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 4 March 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 8 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1163,6 +1165,11 @@ mechanisms or warrants a short document.<a href="#section-abstract-1" class="pil
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
             <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-the-action-evidence-package" class="internal xref">The Action Evidence Package</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-relationship-to-the-impleme" class="internal xref">Relationship to the Implemented AEP Record Format</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
             <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-provisional-aep-eat-claim-v" class="internal xref">Provisional AEP EAT Claim Vocabulary</a></p>
@@ -1180,44 +1187,47 @@ mechanisms or warrants a short document.<a href="#section-abstract-1" class="pil
             <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-grounded-use-case-a-bounded" class="internal xref">Grounded Use Case: A Bounded Payment Action</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
-            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
+            <p id="section-toc.1-1.11.1"><a href="#section-11" class="auto internal xref">11</a>. <a href="#name-grounded-use-case-a-statute" class="internal xref">Grounded Use Case: A Statute That Asks for Evidence of a Human Decision</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
-            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-prototype-observations-info" class="internal xref">Prototype Observations (Informative)</a></p>
+            <p id="section-toc.1-1.12.1"><a href="#section-12" class="auto internal xref">12</a>. <a href="#name-test-vectors" class="internal xref">Test Vectors</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-appraisal-by-an-open-source" class="internal xref">Appraisal by an Open-Source RATS Verifier</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#section-13" class="auto internal xref">13</a>. <a href="#name-prototype-observations-info" class="internal xref">Prototype Observations (Informative)</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
-            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14.2.1">
-                <p id="section-toc.1-1.14.2.1.1"><a href="#section-14.1" class="auto internal xref">14.1</a>.  <a href="#name-evidence-freshness-and-resu" class="internal xref">Evidence Freshness and Result Applicability Are Separate</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.14.1"><a href="#section-14" class="auto internal xref">14</a>. <a href="#name-appraisal-by-an-open-source" class="internal xref">Appraisal by an Open-Source RATS Verifier</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
-            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
-            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
-            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-references" class="internal xref">References</a></p>
+            <p id="section-toc.1-1.15.1"><a href="#section-15" class="auto internal xref">15</a>. <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
 <ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.1">
-                <p id="section-toc.1-1.17.2.1.1"><a href="#section-17.1" class="auto internal xref">17.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17.2.2">
-                <p id="section-toc.1-1.17.2.2.1"><a href="#section-17.2" class="auto internal xref">17.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.1">
+                <p id="section-toc.1-1.15.2.1.1"><a href="#section-15.1" class="auto internal xref">15.1</a>.  <a href="#name-evidence-freshness-and-resu" class="internal xref">Evidence Freshness and Result Applicability Are Separate</a></p>
 </li>
             </ul>
 </li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16">
+            <p id="section-toc.1-1.16.1"><a href="#section-16" class="auto internal xref">16</a>. <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.17">
+            <p id="section-toc.1-1.17.1"><a href="#section-17" class="auto internal xref">17</a>. <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
+</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18">
-            <p id="section-toc.1-1.18.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
+            <p id="section-toc.1-1.18.1"><a href="#section-18" class="auto internal xref">18</a>. <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.1">
+                <p id="section-toc.1-1.18.2.1.1"><a href="#section-18.1" class="auto internal xref">18.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.18.2.2">
+                <p id="section-toc.1-1.18.2.2.1"><a href="#section-18.2" class="auto internal xref">18.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.19">
-            <p id="section-toc.1-1.19.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.19.1"><a href="#appendix-A" class="auto internal xref"></a><a href="#name-acknowledgements" class="internal xref">Acknowledgements</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.20">
+            <p id="section-toc.1-1.20.1"><a href="#appendix-B" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1358,6 +1368,53 @@ or a distributed audit record such as <span>[<a href="#I-D.kuehlewind-audit-arch
 submodule only when encoded as one of the submodule forms permitted by <span>[<a href="#RFC9711" class="cite xref">RFC9711</a>]</span>; otherwise it
 can be referenced by a separately defined integrity-protected digest. It is not copied wholesale into every
 claim.<a href="#section-5-2" class="pilcrow">¶</a></p>
+<div id="aep-record-format">
+<section id="section-5.1">
+        <h3 id="name-relationship-to-the-impleme">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-relationship-to-the-impleme" class="section-name selfRef">Relationship to the Implemented AEP Record Format</a>
+        </h3>
+<p id="section-5.1-1">The AEP Record that current implementations produce is a ZIP archive identified by
+<code>application/vnd.aep+zip</code>. Its entries, the bytes it signs, its signature algorithm, and its
+verification steps are described in <span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span>, not in this document. This document adds no
+entry to that archive and does not change how it is verified. To check an AEP Record, an implementer needs
+<span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span>; this document alone is not enough. Four consequences follow.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlNewline" id="section-5.1-2">
+          <dt id="section-5.1-2.1">Platform Evidence</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.2">
+            <p id="section-5.1-2.2.1">The AEP Record has no entry for platform Evidence or for a digest of it. The binding to platform
+Evidence is the aep_platform_evidence_ref claim of the AEP Evidence Claims-Set, which is a separate payload
+(<a href="#composition-with-rats" class="auto internal xref">Section 7</a>, item 2). A Verifier that checks only the AEP Record checks nothing
+about the platform binding.<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-5.1-2.3">Claims</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.4">
+            <p id="section-5.1-2.4.1">None of the claims in <a href="#aep-claim-vocabulary" class="auto internal xref">Section 6</a> is a member of the AEP Record
+metadata, and none of the vectors published with <span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span> carries one. A profile that composes an AEP Record with platform
+Evidence states, for each digest claim, the exact bytes it covers, for example a named archive entry. This
+revision does not fix that mapping.<a href="#section-5.1-2.4.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-5.1-2.5">Signature</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.6">
+            <p id="section-5.1-2.6.1"><span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span> specifies the AEP Record signature as RSASSA-PKCS1-v1_5 with
+SHA-256 <span>[<a href="#RFC8017" class="cite xref">RFC8017</a>]</span> over the exact bytes of the <code>canonical.bin</code> entry, encoded in base64,
+with the verification key carried as a PEM SubjectPublicKeyInfo. That signature protects the AEP Record. It is
+not the protection mechanism of the AEP Evidence Claims-Set, which <a href="#aep-claim-vocabulary" class="auto internal xref">Section 6</a> leaves
+to a complete profile.<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+          <dd class="break"></dd>
+<dt id="section-5.1-2.7">Archive</dt>
+          <dd style="margin-left: 1.5em" id="section-5.1-2.8">
+            <p id="section-5.1-2.8.1"><span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span> fixes the entry names, the rules for names, and size limits. It does
+not state which ZIP features a reader must accept, such as compression methods, ZIP64 extensions, data
+descriptors, or encryption. Two readers can therefore disagree at the first verification step about the same
+bytes. A complete profile needs to state these features.<a href="#section-5.1-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+</dl>
+</section>
+</div>
 </section>
 </div>
 <div id="aep-claim-vocabulary">
@@ -1448,7 +1505,7 @@ observable effect evidence remains an application-layer claim.<a href="#section-
 surrounding Interaction, Delegation, and Authorization Transition Records. Its internal structure is
 deployment-defined: <span>[<a href="#I-D.kuehlewind-audit-architecture" class="cite xref">I-D.kuehlewind-audit-architecture</a>]</span> proposes its own context-propagation
 fields, and this document does not restate them. It is correlation context, not an authorisation decision,
-and it can be identifying; see <a href="#privacy-considerations" class="auto internal xref">Section 15</a>.<a href="#section-6-6.14.1" class="pilcrow">¶</a></p>
+and it can be identifying; see <a href="#privacy-considerations" class="auto internal xref">Section 16</a>.<a href="#section-6-6.14.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1473,7 +1530,8 @@ Reference Integrity Manifest <span>[<a href="#I-D.ietf-rats-corim" class="cite x
         <li id="section-7-2.2">
           <p id="section-7-2.2.1">The AEP Record and an EAT carrying the AEP Evidence Claims-Set are distinct payloads. When an AEP
 Record is carried in a Record CMW, either standalone or as an entry of a Collection CMW,
-<code>application/vnd.aep+zip</code> is the Record CMW's <code>type</code> value. An EAT whose Claims-Set carries the
+<code>application/vnd.aep+zip</code> is the Record CMW's <code>type</code> value; <a href="#aep-record-format" class="auto internal xref">Section 5.1</a>
+describes how that record relates to this document. An EAT whose Claims-Set carries the
 AEP Evidence claims is identified by the applicable EAT media type defined by <span>[<a href="#RFC9782" class="cite xref">RFC9782</a>]</span>, such
 as <code>application/eat+cwt</code> or <code>application/eat+jwt</code>; when carried in a Record CMW, that media type
 is its <code>type</code> value. A future complete profile selects the EAT encoding and protection according to
@@ -1532,7 +1590,7 @@ Authorised, Unauthorised, or Indeterminate from the authority and action claims.
 not an AR4SI tier.<a href="#section-9-1" class="pilcrow">¶</a></p>
 <p id="section-9-2">This document proposes no projection of its own. What follows is a report of the values one open-source
 Verifier returned when the platform-side experiment was exercised against it, as described in
-<a href="#appraisal-by-an-open-source-verifier" class="auto internal xref">Section 13</a>:<a href="#section-9-2" class="pilcrow">¶</a></p>
+<a href="#appraisal-by-an-open-source-verifier" class="auto internal xref">Section 14</a>:<a href="#section-9-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-9-3.1">in the good state, the Verifier populated <code>executables</code> with the affirming value <code>2</code>;<a href="#section-9-3.1" class="pilcrow">¶</a>
 </li>
@@ -1579,98 +1637,121 @@ grounded because each acceptance and refusal condition corresponds to an observa
 record; it does not require disclosure of a model's internal reasoning.<a href="#section-10-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="test-vectors">
+<div id="statute-use-case">
 <section id="section-11">
-      <h2 id="name-test-vectors">
-<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-test-vectors" class="section-name selfRef">Test Vectors</a>
+      <h2 id="name-grounded-use-case-a-statute">
+<a href="#section-11" class="section-number selfRef">11. </a><a href="#name-grounded-use-case-a-statute" class="section-name selfRef">Grounded Use Case: A Statute That Asks for Evidence of a Human Decision</a>
       </h2>
-<p id="section-11-1">An implementation experiment should publish positive and negative vectors for at least the following
-cases. The Verifier run described in <a href="#appraisal-by-an-open-source-verifier" class="auto internal xref">Section 13</a> exercises the
+<p id="section-11-1">Directive (EU) 2024/2831 <span>[<a href="#EU-PWD" class="cite xref">EU-PWD</a>]</span>, Article 10(5), requires that a decision to restrict,
+suspend or terminate a person's contractual relationship or account be taken by a human being; Article 11
+adds written reasons and human review on request. The Estonian Platvormitöö seadus (adopted
+18 November 2026, published as RT I, 05.12.2026, 1) <span>[<a href="#EE-PWA" class="cite xref">EE-PWA</a>]</span>, § 12(6), prohibits taking such a decision solely by an
+automated system. A Relying Party, a labour inspectorate or a court, asks for Evidence that a named natural
+person, holding authority to override the system, took a decision the system prepared, and when. An AEP binds
+the system output, the authorising principal, the human action and the outcome, so the Verifier need not rely
+on the platform's operational log alone.<a href="#section-11-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="test-vectors">
+<section id="section-12">
+      <h2 id="name-test-vectors">
+<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-test-vectors" class="section-name selfRef">Test Vectors</a>
+      </h2>
+<p id="section-12-1">An implementation experiment should publish positive and negative vectors for at least the following
+cases. The Verifier run described in <a href="#appraisal-by-an-open-source-verifier" class="auto internal xref">Section 14</a> exercises the
 platform-axis conditions of V2 and V3 and the good-state platform conditions of V1. It does not exercise V4:
 the run submitted no stale replay, and the unmodified reference scheme performed no nonce comparison, as
-<a href="#sec-freshness" class="auto internal xref">Section 14.1</a> records. The outcome-substitution case of V5, and V6 in its entirety, are
-specified here and are not claims about that run:<a href="#section-11-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-11-2">
-        <dt id="section-11-2.1">V1 — known instance and approved measurement</dt>
-        <dd style="margin-left: 1.5em" id="section-11-2.2">
-          <p id="section-11-2.2.1">The attestation key and PCR composite match provisioned material, all AEP digests bind, and the
+<a href="#sec-freshness" class="auto internal xref">Section 15.1</a> records. The outcome-substitution case of V5, and V6 in its entirety, are
+specified here and are not claims about that run:<a href="#section-12-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-12-2">
+        <dt id="section-12-2.1">V1 — known instance and approved measurement</dt>
+        <dd style="margin-left: 1.5em" id="section-12-2.2">
+          <p id="section-12-2.2.1">The attestation key and PCR composite match provisioned material, all AEP digests bind, and the
 nonce is fresh. The EAR is affirming for the supported facets; application authorisation is evaluated
-separately.<a href="#section-11-2.2.1" class="pilcrow">¶</a></p>
+separately.<a href="#section-12-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-11-2.3">V2 — measurement substitution</dt>
-        <dd style="margin-left: 1.5em" id="section-11-2.4">
-          <p id="section-11-2.4.1">The quote remains correctly signed but the PCR composite differs from the Reference Value. The
+<dt id="section-12-2.3">V2 — measurement substitution</dt>
+        <dd style="margin-left: 1.5em" id="section-12-2.4">
+          <p id="section-12-2.4.1">The quote remains correctly signed but the PCR composite differs from the Reference Value. The
 exercised Verifier reports <code>executables=33</code> in the warning tier and an overall contraindicated EAR
-status.<a href="#section-11-2.4.1" class="pilcrow">¶</a></p>
+status.<a href="#section-12-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-11-2.5">V3 — forged platform Evidence</dt>
-        <dd style="margin-left: 1.5em" id="section-11-2.6">
-          <p id="section-11-2.6.1">One byte in the signed attestation structure is changed. Cryptographic validation fails and the
-result is contraindicated.<a href="#section-11-2.6.1" class="pilcrow">¶</a></p>
+<dt id="section-12-2.5">V3 — forged platform Evidence</dt>
+        <dd style="margin-left: 1.5em" id="section-12-2.6">
+          <p id="section-12-2.6.1">One byte in the signed attestation structure is changed. Cryptographic validation fails and the
+result is contraindicated.<a href="#section-12-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-11-2.7">V4 — stale replay</dt>
-        <dd style="margin-left: 1.5em" id="section-11-2.8">
-          <p id="section-11-2.8.1">A previously valid quote is submitted in a session with a different expected nonce. Evidence
-appraisal must fail closed even though the old signature and PCR value remain valid.<a href="#section-11-2.8.1" class="pilcrow">¶</a></p>
+<dt id="section-12-2.7">V4 — stale replay</dt>
+        <dd style="margin-left: 1.5em" id="section-12-2.8">
+          <p id="section-12-2.8.1">A previously valid quote is submitted in a session with a different expected nonce. Evidence
+appraisal must fail closed even though the old signature and PCR value remain valid.<a href="#section-12-2.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-11-2.9">V5 — action or outcome substitution</dt>
-        <dd style="margin-left: 1.5em" id="section-11-2.10">
-          <p id="section-11-2.10.1">The platform Evidence is retained while the canonical action or outcome object is changed. The
+<dt id="section-12-2.9">V5 — action or outcome substitution</dt>
+        <dd style="margin-left: 1.5em" id="section-12-2.10">
+          <p id="section-12-2.10.1">The platform Evidence is retained while the canonical action or outcome object is changed. The
 changed object no longer matches the integrity-protected digest in the AEP Evidence; when the outcome digest
 also contributes to the signed platform Evidence, outcome substitution breaks that reverse binding as well.
-The Relying Party rejects the record.<a href="#section-11-2.10.1" class="pilcrow">¶</a></p>
+The Relying Party rejects the record.<a href="#section-12-2.10.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-11-2.11">V6 — authority substitution or replay</dt>
-        <dd style="margin-left: 1.5em" id="section-11-2.12">
-          <p id="section-11-2.12.1">The action is paired with another mandate, or a consumed <code>aep_action_id</code> is reused. Platform
+<dt id="section-12-2.11">V6 — authority substitution or replay</dt>
+        <dd style="margin-left: 1.5em" id="section-12-2.12">
+          <p id="section-12-2.12.1">The action is paired with another mandate, or a consumed <code>aep_action_id</code> is reused. Platform
 appraisal can remain affirming, but application policy returns Unauthorised. This vector demonstrates why
-AR4SI and authorisation verdicts are separate.<a href="#section-11-2.12.1" class="pilcrow">¶</a></p>
+AR4SI and authorisation verdicts are separate.<a href="#section-12-2.12.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
-<p id="section-11-3">Each vector must identify the exact input bytes, expected layer of rejection, expected EAR fields when an
+<p id="section-12-3">Each vector must identify the exact input bytes, expected layer of rejection, expected EAR fields when an
 EAR is produced, and expected application decision. A single boolean "valid" result is insufficient for
-cross-implementation diagnosis.<a href="#section-11-3" class="pilcrow">¶</a></p>
+cross-implementation diagnosis.<a href="#section-12-3" class="pilcrow">¶</a></p>
+<p id="section-12-4">The AEP Record vectors published with <span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span> do not yet meet this requirement. Each
+carries a boolean verdict and, for an invalid vector, one diagnostic line that is not part of the contract.
+They cover the AEP Record only, not the composition cases V1 to V6 above. A vector set for this composition
+names the expected layer of rejection with a fixed value. This revision suggests these values:
+<code>record-structure</code> (archive and entries), <code>record-integrity</code> (canonical bytes, digest, and
+signature), <code>signer-identity</code>, <code>platform-evidence</code>, <code>binding</code> (a digest in the AEP
+Evidence Claims-Set does not match its object), <code>result-applicability</code>, and
+<code>application-policy</code>.<a href="#section-12-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="feasibility-note">
-<section id="section-12">
+<section id="section-13">
       <h2 id="name-prototype-observations-info">
-<a href="#section-12" class="section-number selfRef">12. </a><a href="#name-prototype-observations-info" class="section-name selfRef">Prototype Observations (Informative)</a>
+<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-prototype-observations-info" class="section-name selfRef">Prototype Observations (Informative)</a>
       </h2>
-<p id="section-12-1">The appraisal algorithms and evidence-scheme implementation are out of scope. The prototype is retained
+<p id="section-13-1">The appraisal algorithms and evidence-scheme implementation are out of scope. The prototype is retained
 only to show that the named bindings and refusal cases can be exercised and to derive the minimal result
-report and test vectors above.<a href="#section-12-1" class="pilcrow">¶</a></p>
-<p id="section-12-2">A small emulated feasibility check (software TPM via swtpm, with a minimal Verifier stand-in) folds the
+report and test vectors above.<a href="#section-13-1" class="pilcrow">¶</a></p>
+<p id="section-13-2">A small emulated feasibility check (software TPM via swtpm, with a minimal Verifier stand-in) folds the
 hash of a synthetic AEP Record, which includes its outcome digest, together with a fresh nonce into an
 attestation-key-signed quote, with a model-artefact measurement in a platform register. It resolves the three
 platform-axis cases and shows that the old quote fails validation when checked against different expected
 AEP-derived qualifying data. This is a binding-sensitivity check, not an appraisal of the truth of the
 reported outcome or a complete implementation of the AEP Evidence Claims-Set. It is emulated and minimal; it
 demonstrates the cryptographic mechanism, not a hardware-rooted guarantee. Details are in
-<span>[<a href="#ZENODO-AEP" class="cite xref">ZENODO-AEP</a>]</span>.<a href="#section-12-2" class="pilcrow">¶</a></p>
+<span>[<a href="#ZENODO-AEP" class="cite xref">ZENODO-AEP</a>]</span>.<a href="#section-13-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="appraisal-by-an-open-source-verifier">
-<section id="section-13">
+<section id="section-14">
       <h2 id="name-appraisal-by-an-open-source">
-<a href="#section-13" class="section-number selfRef">13. </a><a href="#name-appraisal-by-an-open-source" class="section-name selfRef">Appraisal by an Open-Source RATS Verifier</a>
+<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-appraisal-by-an-open-source" class="section-name selfRef">Appraisal by an Open-Source RATS Verifier</a>
       </h2>
-<p id="section-13-1">To compare the platform-side result vocabulary against a real Attestation Result rather than a stand-in,
+<p id="section-14-1">To compare the platform-side result vocabulary against a real Attestation Result rather than a stand-in,
 the TPM Evidence and its AEP-outcome-digest measurement were exercised against an instance of the open-source
 Project Veraison implementation of the RATS Verifier role, built and run locally. The run did not implement
 the provisional AEP Evidence Claims-Set, convey an AEP and platform Evidence in one Collection CMW, or ask
 the Verifier to appraise application authorisation. It is therefore a platform-side feasibility exercise,
 not an end-to-end implementation of the composition. This is an independent exercise of an open-source
 implementation; it is NOT a claim that the implementation, experiment, or AEP profile is conformant, and it
-does not imply endorsement or partnership with the Veraison project.<a href="#section-13-1" class="pilcrow">¶</a></p>
-<p id="section-13-2">The platform Attesting Environment used an emulated software TPM (swtpm), not a hardware root of trust. A fresh EC P-256 Attestation Key (AK) was created in the swtpm; the AEP outcome digest was measured into a Platform Configuration Register (PCR 4); and a genuine swtpm TPM quote was produced over PCRs 1-4 with the freshness nonce as qualifying data. The quote was packed into the Verifier reference TPM evidence wire format (NODE_ID || SIZE || TPMS_ATTEST || TPMT_SIGNATURE). To exercise the unmodified reference scheme with a fixed synthetic record, a Concise Reference Integrity Manifest (CoRIM) was provisioned carrying two items keyed by a single instance identifier: the AK public key as a trust anchor, and the record-specific post-extension PCR composite digest as an experimental Reference Value. The quote was then submitted through one challenge-response session per appraisal, and the Verifier returned a signed EAR. Provisioning that record-specific value was a constraint of this bounded experiment, not the recommended deployment pattern: a new AEP Record normally produces a new PCR value and therefore cannot rely on a pre-provisioned "golden" composite for every record.<a href="#section-13-2" class="pilcrow">¶</a></p>
-<p id="section-13-3">A deployment that measures per-record AEP data instead provisions the approved pre-AEP platform state,
+does not imply endorsement or partnership with the Veraison project.<a href="#section-14-1" class="pilcrow">¶</a></p>
+<p id="section-14-2">The platform Attesting Environment used an emulated software TPM (swtpm), not a hardware root of trust. A fresh EC P-256 Attestation Key (AK) was created in the swtpm; the AEP outcome digest was measured into a Platform Configuration Register (PCR 4); and a genuine swtpm TPM quote was produced over PCRs 1-4 with the freshness nonce as qualifying data. The quote was packed into the Verifier reference TPM evidence wire format (NODE_ID || SIZE || TPMS_ATTEST || TPMT_SIGNATURE). To exercise the unmodified reference scheme with a fixed synthetic record, a Concise Reference Integrity Manifest (CoRIM) was provisioned carrying two items keyed by a single instance identifier: the AK public key as a trust anchor, and the record-specific post-extension PCR composite digest as an experimental Reference Value. The quote was then submitted through one challenge-response session per appraisal, and the Verifier returned a signed EAR. Provisioning that record-specific value was a constraint of this bounded experiment, not the recommended deployment pattern: a new AEP Record normally produces a new PCR value and therefore cannot rely on a pre-provisioned "golden" composite for every record.<a href="#section-14-2" class="pilcrow">¶</a></p>
+<p id="section-14-3">A deployment that measures per-record AEP data instead provisions the approved pre-AEP platform state,
 including the pre-AEP value of the PCR selected for the record measurement. The Attesting Environment records
 an event for the canonical AEP Record digest, extends that measurement into the selected PCR, and quotes the
 resulting PCR selection. It also binds a profile-defined digest over the fresh nonce and the same canonical
@@ -1682,92 +1763,94 @@ separately checks the qualifying data against the expected nonce and AEP Record 
 expected record-specific post-extension state at appraisal time instead of treating that state as a
 deployment-wide golden value. The event log is not accepted as a stand-alone assertion: omitting, reordering,
 or substituting its measurement events must make the replayed composite disagree with the signed
-<code>pcrDigest</code>.<a href="#section-13-3" class="pilcrow">¶</a></p>
-<p id="section-13-4">The verdicts below were read from the decoded EARs, which used the Verifier's own profile:<a href="#section-13-4" class="pilcrow">¶</a></p>
+<code>pcrDigest</code>.<a href="#section-14-3" class="pilcrow">¶</a></p>
+<p id="section-14-4">The verdicts below were read from the decoded EARs, which used the Verifier's own profile:<a href="#section-14-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-13-5.1">Case A, good state with the AEP outcome digest measured into PCR 4: the Verifier returned ear.status "affirming" against the record-specific experimental Reference Value.<a href="#section-13-5.1" class="pilcrow">¶</a>
+<li class="normal" id="section-14-5.1">Case A, good state with the AEP outcome digest measured into PCR 4: the Verifier returned ear.status "affirming" against the record-specific experimental Reference Value.<a href="#section-14-5.1" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-13-5.2">Case B, PCR 4 re-measured with a different outcome so the PCR composite digest diverges from that experimental Reference Value: "contraindicated".<a href="#section-13-5.2" class="pilcrow">¶</a>
+        <li class="normal" id="section-14-5.2">Case B, PCR 4 re-measured with a different outcome so the PCR composite digest diverges from that experimental Reference Value: "contraindicated".<a href="#section-14-5.2" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-13-5.3">Case D, one byte flipped inside TPMS_ATTEST so the quote signature no longer verifies against the AK: "contraindicated" (tampered platform Evidence, rejected).<a href="#section-13-5.3" class="pilcrow">¶</a>
+        <li class="normal" id="section-14-5.3">Case D, one byte flipped inside TPMS_ATTEST so the quote signature no longer verifies against the AK: "contraindicated" (tampered platform Evidence, rejected).<a href="#section-14-5.3" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="section-13-6">Case A was independently re-verified outside the Verifier: the quote PCR digest equals the provisioned record-specific experimental value, and the signature verifies against the AK public key. These are the two substantive appraisal checks independently repeated here, not an exhaustive description of the Verifier's parsing and trust-anchor processing. The results confirm the observed affirming/contraindicated distinction used by the test vectors; they do not show that the reference scheme emitted every AR4SI facet proposed in <a href="#a-result-vocabulary" class="auto internal xref">Section 9</a>. Freshness is a separate condition, and the reference scheme used here did not enforce it, which motivates the freshness consideration below.<a href="#section-13-6" class="pilcrow">¶</a></p>
+<p id="section-14-6">Case A was independently re-verified outside the Verifier: the quote PCR digest equals the provisioned record-specific experimental value, and the signature verifies against the AK public key. These are the two substantive appraisal checks independently repeated here, not an exhaustive description of the Verifier's parsing and trust-anchor processing. The results confirm the observed affirming/contraindicated distinction used by the test vectors; they do not show that the reference scheme emitted every AR4SI facet proposed in <a href="#a-result-vocabulary" class="auto internal xref">Section 9</a>. Freshness is a separate condition, and the reference scheme used here did not enforce it, which motivates the freshness consideration below.<a href="#section-14-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-considerations">
-<section id="section-14">
+<section id="section-15">
       <h2 id="name-security-considerations">
-<a href="#section-14" class="section-number selfRef">14. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-14-1">Composition does not dissolve trust assumptions; it relocates them. The platform axis depends on the
+<p id="section-15-1">Composition does not dissolve trust assumptions; it relocates them. The platform axis depends on the
 provenance and protection of the Attesting Environment, applicable Endorsements or directly configured trust
 anchors, Reference Values, and the Verifier's independence. The AEP axis depends on the action recorder and
 its signing key. Platform Evidence grounds that key or recorder only when the deployment measures or otherwise
 binds them into the appraised state; the experiment reported here binds an outcome digest, not the AEP signing
 key or the truth of the reported effect. Binding an AEP to a platform appraisal is only as fresh as the weaker
 of the two freshness mechanisms. Attesting a specific model or workload version requires that artefact be
-measured into the attested state, which is a deployment commitment.<a href="#section-14-1" class="pilcrow">¶</a></p>
-<p id="section-14-2">If a composition claims the reverse output-binding exercised here, a forged AEP outcome presented under
+measured into the attested state, which is a deployment commitment.<a href="#section-15-1" class="pilcrow">¶</a></p>
+<p id="section-15-2">If a composition claims the reverse output-binding exercised here, a forged AEP outcome presented under
 otherwise-valid platform Evidence <span class="bcp14">MUST</span> be detectable: the outcome digest must contribute to data
 covered by the platform Evidence's integrity protection. A one-way AEP reference to platform Evidence alone
 does not establish that property. The feasibility note and the appraisal in
-<a href="#appraisal-by-an-open-source-verifier" class="auto internal xref">Section 13</a> demonstrate the cryptographic binding in software-TPM
+<a href="#appraisal-by-an-open-source-verifier" class="auto internal xref">Section 14</a> demonstrate the cryptographic binding in software-TPM
 emulation. Using a hardware TPM can strengthen key protection, but it still proves only that the supplied
 digest contributed to the quoted state; the truth of the action or external effect depends on the recorder
-and measurement path.<a href="#section-14-2" class="pilcrow">¶</a></p>
+and measurement path.<a href="#section-15-2" class="pilcrow">¶</a></p>
 <div id="sec-freshness">
-<section id="section-14.1">
+<section id="section-15.1">
         <h3 id="name-evidence-freshness-and-resu">
-<a href="#section-14.1" class="section-number selfRef">14.1. </a><a href="#name-evidence-freshness-and-resu" class="section-name selfRef">Evidence Freshness and Result Applicability Are Separate</a>
+<a href="#section-15.1" class="section-number selfRef">15.1. </a><a href="#name-evidence-freshness-and-resu" class="section-name selfRef">Evidence Freshness and Result Applicability Are Separate</a>
         </h3>
-<p id="section-14.1-1">The platform-side appraisal above surfaced a freshness observation worth recording for implementers. A challenge-response transport supplies a session nonce, and the EAT freshness mechanisms of RFC 9711 are available; but whether the nonce is actually enforced depends on the Verifier appraisal scheme, not on the transport. In the unmodified reference TPM scheme exercised here, the appraisal performed quote-signature and PCR-reference checks, but it did not compare the nonce the Attester bound into the quote qualifying data (the ExtraData field of TPMS_ATTEST) against the session expected nonce. As a result, a replayed or stale quote, correctly signed over a matching PCR state, could still be appraised as affirming. The unmodified run applied no freshness check at any layer: neither the reference scheme nor the surrounding experiment compared the bound nonce against the session expected nonce.<a href="#section-14.1-1" class="pilcrow">¶</a></p>
-<p id="section-14.1-2">Evidence freshness belongs in the Verifier's Appraisal Policy for Evidence. The idiomatic remedy has two small, separable pieces and applies generally to any scheme whose Evidence carries an attester-bound nonce in signed qualifying data: (1) the appraisal scheme surfaces the attester-bound qualifying data (here, TPMS_ATTEST.ExtraData) as an extracted claim, so that an appraisal policy has a value to compare; and (2) the appraisal policy compares that claim against the expected nonce retained for the session and returns a contraindicated verdict when they differ. If a deployment cannot perform that comparison inside the Verifier, the outer application must fail closed and record the compensating check rather than silently treating the otherwise-affirming result as fresh. This is an observation about a community-maintained reference scheme, not a deployed production trust service.<a href="#section-14.1-2" class="pilcrow">¶</a></p>
-<p id="section-14.1-3">The Relying Party has a separate freshness decision after the Verifier issues an Attestation Result. At the moment it performs an operation, it decides whether that result remains applicable under its Appraisal Policy for Attestation Results and its application policy. This includes any result expiry or local maximum age, binding to the exact AEP, action and request context, and single-use or consumed state where the application requires it. A historical record can remain cryptographically valid while no longer authorising a replay. The effective freshness of an AEP/platform composition is therefore bounded by the weaker of the Evidence-appraisal window and the result/action-applicability window.<a href="#section-14.1-3" class="pilcrow">¶</a></p>
+<p id="section-15.1-1">The platform-side appraisal above surfaced a freshness observation worth recording for implementers. A challenge-response transport supplies a session nonce, and the EAT freshness mechanisms of RFC 9711 are available; but whether the nonce is actually enforced depends on the Verifier appraisal scheme, not on the transport. In the unmodified reference TPM scheme exercised here, the appraisal performed quote-signature and PCR-reference checks, but it did not compare the nonce the Attester bound into the quote qualifying data (the ExtraData field of TPMS_ATTEST) against the session expected nonce. As a result, a replayed or stale quote, correctly signed over a matching PCR state, could still be appraised as affirming. The unmodified run applied no freshness check at any layer: neither the reference scheme nor the surrounding experiment compared the bound nonce against the session expected nonce.<a href="#section-15.1-1" class="pilcrow">¶</a></p>
+<p id="section-15.1-2">The observation was reported to the scheme's maintainers on 28 June 2026, acknowledged the following day, and fixed on 31 August 2026. The fix compares the attester-bound qualifying data against the session nonce inside the scheme's Evidence-integrity validation, immediately after the signature check, and rejects a mismatch as bad Evidence, in the same way the project's other schemes check freshness. A stale or replayed quote is therefore refused before any appraisal policy is consulted, and no extracted claim is surfaced.<a href="#section-15.1-2" class="pilcrow">¶</a></p>
+<p id="section-15.1-3">Either placement discharges the obligation, and this document does not prefer one. A scheme may reject a mismatched nonce during Evidence-integrity validation, as the fix does; or it may surface the attester-bound qualifying data as an extracted claim and let an Appraisal Policy for Evidence compare it against the expected nonce retained for the session. RFC 9334 does not divide the responsibility between those two points, so the choice is local design rather than architecture. What matters is that the comparison happens somewhere on the path the Relying Party actually relies on. If a deployment can perform it at neither point, the outer application must fail closed and record the compensating check rather than treat an otherwise-affirming result as fresh. This is an observation about a community-maintained reference scheme, not about a deployed production trust service.<a href="#section-15.1-3" class="pilcrow">¶</a></p>
+<p id="section-15.1-4">The Relying Party has a separate freshness decision after the Verifier issues an Attestation Result. At the moment it performs an operation, it decides whether that result remains applicable under its Appraisal Policy for Attestation Results and its application policy. This includes any result expiry or local maximum age, binding to the exact AEP, action and request context, and single-use or consumed state where the application requires it. A historical record can remain cryptographically valid while no longer authorising a replay. The effective freshness of an AEP/platform composition is therefore bounded by the weaker of the Evidence-appraisal window and the result/action-applicability window.<a href="#section-15.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
 <div id="privacy-considerations">
-<section id="section-15">
+<section id="section-16">
       <h2 id="name-privacy-considerations">
-<a href="#section-15" class="section-number selfRef">15. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
-<p id="section-15-1">The actor, on-behalf-of party, trace identifiers, action, mandate, outcome, platform identity, and timing
+<p id="section-16-1">The actor, on-behalf-of party, trace identifiers, action, mandate, outcome, platform identity, and timing
 can be identifying or commercially sensitive even when represented only by digests. Stable identifiers can
 enable correlation across actions and administrative domains. A producer <span class="bcp14">SHOULD</span> disclose only claims needed
 by the Relying Party, use context-scoped identifiers where global correlation is unnecessary, and place
-sensitive conversation or audit records in access-controlled detached objects rather than inline submodules.<a href="#section-15-1" class="pilcrow">¶</a></p>
-<p id="section-15-2">Digesting low-entropy fields does not anonymise them. A party that can guess a supplier, amount, tool name,
+sensitive conversation or audit records in access-controlled detached objects rather than inline submodules.<a href="#section-16-1" class="pilcrow">¶</a></p>
+<p id="section-16-2">Digesting low-entropy fields does not anonymise them. A party that can guess a supplier, amount, tool name,
 or mandate text can test the guess against a disclosed digest. Profiles therefore need explicit disclosure,
 retention, and salt/keyed-commitment decisions. An Auditor's need to reconstruct a record does not imply that
-every Relying Party should receive the underlying conversation or authority object.<a href="#section-15-2" class="pilcrow">¶</a></p>
+every Relying Party should receive the underlying conversation or authority object.<a href="#section-16-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
-<section id="section-16">
+<section id="section-17">
       <h2 id="name-iana-considerations">
-<a href="#section-16" class="section-number selfRef">16. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
       </h2>
-<p id="section-16-1">This document requests no IANA actions.<a href="#section-16-1" class="pilcrow">¶</a></p>
-<p id="section-16-2">The media type <code>application/vnd.aep+zip</code>, which identifies an AEP carried as a Record CMW or as an
+<p id="section-17-1">This document requests no IANA actions.<a href="#section-17-1" class="pilcrow">¶</a></p>
+<p id="section-17-2">The media type <code>application/vnd.aep+zip</code>, which identifies an AEP carried as a Record CMW or as an
 entry of a Collection CMW <span>[<a href="#RFC9999" class="cite xref">RFC9999</a>]</span>, was registered in the vendor tree of the "Media Types" registry
 on 2026-08-17, independently of this document; the change controller is Tyche Institute. Registration in the vendor
 tree records a name and the party that controls it. It is not an IETF consensus action, and it implies no review of
-this document, nor of the format the name identifies.<a href="#section-16-2" class="pilcrow">¶</a></p>
-<p id="section-16-3">If a future revision requests registered EAT claim labels for the provisional vocabulary of
-<a href="#aep-claim-vocabulary" class="auto internal xref">Section 6</a>, the corresponding registrations would appear here.<a href="#section-16-3" class="pilcrow">¶</a></p>
+this document, nor of the format the name identifies. That format is described in <span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span>;
+see <a href="#aep-record-format" class="auto internal xref">Section 5.1</a>.<a href="#section-17-2" class="pilcrow">¶</a></p>
+<p id="section-17-3">If a future revision requests registered EAT claim labels for the provisional vocabulary of
+<a href="#aep-claim-vocabulary" class="auto internal xref">Section 6</a>, the corresponding registrations would appear here.<a href="#section-17-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-combined-references">
-<section id="section-17">
+<section id="section-18">
       <h2 id="name-references">
-<a href="#section-17" class="section-number selfRef">17. </a><a href="#name-references" class="section-name selfRef">References</a>
+<a href="#section-18" class="section-number selfRef">18. </a><a href="#name-references" class="section-name selfRef">References</a>
       </h2>
 <div id="sec-normative-references">
-<section id="section-17.1">
+<section id="section-18.1">
         <h3 id="name-normative-references">
-<a href="#section-17.1" class="section-number selfRef">17.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+<a href="#section-18.1" class="section-number selfRef">18.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
 <dt id="RFC2119">[RFC2119]</dt>
@@ -1802,9 +1885,9 @@ this document, nor of the format the name identifies.<a href="#section-16-2" cla
 </section>
 </div>
 <div id="sec-informative-references">
-<section id="section-17.2">
+<section id="section-18.2">
         <h3 id="name-informative-references">
-<a href="#section-17.2" class="section-number selfRef">17.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+<a href="#section-18.2" class="section-number selfRef">18.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
 <dt id="I-D.ietf-rats-ar4si">[I-D.ietf-rats-ar4si]</dt>
@@ -1831,9 +1914,25 @@ this document, nor of the format the name identifies.<a href="#section-16-2" cla
         <dd>
 <span class="refAuthor">Kuehlewind, M.</span> and <span class="refAuthor">H. Birkholz</span>, <span class="refTitle">"An Architecture for Auditing AI Agent Delegation and Interactions"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-kuehlewind-audit-architecture-00</span>, <time datetime="2026-05-18" class="refDate">18 May 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-kuehlewind-audit-architecture-00">https://datatracker.ietf.org/doc/html/draft-kuehlewind-audit-architecture-00</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC8017">[RFC8017]</dt>
+        <dd>
+<span class="refAuthor">Moriarty, K., Ed.</span>, <span class="refAuthor">Kaliski, B.</span>, <span class="refAuthor">Jonsson, J.</span>, and <span class="refAuthor">A. Rusch</span>, <span class="refTitle">"PKCS #1: RSA Cryptography Specifications Version 2.2"</span>, <span class="seriesInfo">RFC 8017</span>, <span class="seriesInfo">DOI 10.17487/RFC8017</span>, <time datetime="2016-11" class="refDate">November 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc8017">https://www.rfc-editor.org/info/rfc8017</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="AEP-FORMAT">[AEP-FORMAT]</dt>
+        <dd>
+<span class="refAuthor">Tyche Institute</span>, <span class="refTitle">"Implemented .aep package format"</span>, <span class="refContent">eatf-verifier, docs/aep-format.md, commit 402defd2aa5f</span>, <time datetime="2026-11-15" class="refDate">15 November 2026</time>, <span>&lt;<a href="https://github.com/tyche-institute/eatf-verifier/blob/402defd2aa5f3784104eed935767639af2675206/docs/aep-format.md">https://github.com/tyche-institute/eatf-verifier/blob/402defd2aa5f3784104eed935767639af2675206/docs/aep-format.md</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="ZENODO-AEP">[ZENODO-AEP]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Sokolov, A.</span>, <span class="refTitle">"Hardware-rooted attestation for AI-agent evidence: composing IETF RATS with action evidence packages"</span>, <time datetime="2026-07" class="refDate">July 2026</time>, <span>&lt;<a href="https://doi.org/10.5281/zenodo.20818671">https://doi.org/10.5281/zenodo.20818671</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="EU-PWD">[EU-PWD]</dt>
+        <dd>
+<span class="refAuthor">European Parliament and Council of the European Union</span>, <span class="refTitle">"Directive (EU) 2024/2831 of the European Parliament and of the Council on improving working conditions in platform work"</span>, <span class="seriesInfo">OJ L 2024/2831</span>, <time datetime="2024-11-11" class="refDate">11 November 2024</time>, <span>&lt;<a href="https://eur-lex.europa.eu/eli/dir/2024/2831/oj">https://eur-lex.europa.eu/eli/dir/2024/2831/oj</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="EE-PWA">[EE-PWA]</dt>
+      <dd>
+<span class="refAuthor">Riigikogu</span>, <span class="refTitle">"Platvormitöö seadus (Platform Work Act)"</span>, <span class="seriesInfo">Riigi Teataja RT I, 05.12.2026, 1</span>, <time datetime="2026-11-18" class="refDate">18 November 2026</time>, <span>&lt;<a href="https://www.riigiteataja.ee/akt/105122026001">https://www.riigiteataja.ee/akt/105122026001</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -1845,7 +1944,9 @@ this document, nor of the format the name identifies.<a href="#section-16-2" cla
       <h2 id="name-acknowledgements">
 <a href="#name-acknowledgements" class="section-name selfRef">Acknowledgements</a>
       </h2>
-<p id="appendix-A-1">Thanks to the Veraison community for the discussion that prompted this sketch.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-1">Thanks to the Veraison community for the discussion that prompted this sketch. The author thanks Yogesh Deshpande and Flavien Solt of Project Veraison for the triage and fix of the freshness gap described in <a href="#sec-freshness" class="auto internal xref">Section 15.1</a>. Abdel Fane
+(OpenA2A) built a second AEP Record verifier from the documents alone; his list of the places where he had to
+guess led to <a href="#aep-record-format" class="auto internal xref">Section 5.1</a> and to the last paragraph of <a href="#test-vectors" class="auto internal xref">Section 12</a>.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
