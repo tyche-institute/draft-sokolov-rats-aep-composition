@@ -21,8 +21,9 @@
        Section 16 is unchanged from -05. The editor source was refreshed on
        2026-08-31 to cite the published -01 revision of VACR.
        -07 states how this document relates to the implemented AEP Record format (new
-       Section 5.1), records that the published AEP Record vectors do not yet meet the
-       Section 11 requirement, and records the upstream fix of the freshness gap in 14.1. -->
+       Section 5.1), adds a statute use case (new Section 11), records that the published
+       AEP Record vectors do not yet meet the Section 12 requirement, and records the
+       upstream fix of the freshness gap in 15.1. -->
 <rfc xmlns:xi="http://www.w3.org/2001/XInclude" ipr="trust200902" docName="draft-sokolov-rats-aep-composition-latest" category="info" submissionType="IETF" version="3">
   <!-- xml2rfc v2v3 conversion 3.34.0 -->
   <front>
@@ -38,7 +39,7 @@
         <email>anton.sokolov@tyche.institute</email>
       </address>
     </author>
-    <date year="2026" month="December" day="1"/>
+    <date year="2026" month="December" day="5"/>
     <area>Security</area>
     <workgroup>Remote ATtestation ProcedureS (RATS)</workgroup>
     <keyword>attestation</keyword>
