@@ -4,8 +4,8 @@
 
 Remote ATtestation ProcedureS (RATS)                          A. Sokolov
 Internet-Draft                                           Tyche Institute
-Intended status: Informational                            31 August 2026
-Expires: 4 March 2027
+Intended status: Informational                           5 December 2026
+Expires: 8 June 2027
 
 
   Composing Application-Layer Action Evidence with Remote Attestation
@@ -19,19 +19,19 @@ Abstract
    can be hash-linked to earlier records and that reports an action
    taken by an automated (for example, AI-agent) system, the authority
    under which it was taken, and its outcome -- is treated as Evidence
-   in the sense of the RATS Architecture (RFC 9334) and bound to
-   platform Evidence produced by a hardware root of trust.  The intent
-   is that a single Verifier, or a composition of Verifiers, can
-   appraise both the platform state and the application-layer record
-   together, and emit an Attestation Result that a Relying Party can use
-   to reason about _what an automated system reports it did_ and _the
-   appraised state of the platform associated with that record_. The
-   composition does not turn a self-reported action or outcome into an
-   independently observed fact; it prevents the Relying Party from
-   having to rely on an unbound operator-side log alone.  This is an
-   individual sketch intended to ask the working group whether the
-   pattern is already covered by existing mechanisms or warrants a short
-   document.
+   in the sense of the RATS Architecture (RFC 9334) and bound, through a
+   separate claims set, to platform Evidence produced by a hardware root
+   of trust.  The intent is that a single Verifier, or a composition of
+   Verifiers, can appraise both the platform state and the application-
+   layer record together, and emit an Attestation Result that a Relying
+   Party can use to reason about _what an automated system reports it
+   did_ and _the appraised state of the platform associated with that
+   record_. The composition does not turn a self-reported action or
+   outcome into an independently observed fact; it prevents the Relying
+   Party from having to rely on an unbound operator-side log alone.
+   This is an individual sketch intended to ask the working group
+   whether the pattern is already covered by existing mechanisms or
+   warrants a short document.
 
 Status of This Memo
 
@@ -48,7 +48,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 4 March 2027.
+   This Internet-Draft will expire on 8 June 2027.
 
 Copyright Notice
 
@@ -71,21 +71,24 @@ Table of Contents
    3.  Scope
    4.  Named Entities and Trust Boundaries
    5.  The Action Evidence Package
+     5.1.  Relationship to the Implemented AEP Record Format
    6.  Provisional AEP EAT Claim Vocabulary
    7.  Composition with RATS
    8.  Discovery and Bootstrap
    9.  AR4SI Projection and Application Decision
    10. Grounded Use Case: A Bounded Payment Action
-   11. Test Vectors
-   12. Prototype Observations (Informative)
-   13. Appraisal by an Open-Source RATS Verifier
-   14. Security Considerations
-     14.1.  Evidence Freshness and Result Applicability Are Separate
-   15. Privacy Considerations
-   16. IANA Considerations
-   17. References
-     17.1.  Normative References
-     17.2.  Informative References
+   11. Grounded Use Case: A Statute That Asks for Evidence of a Human
+           Decision
+   12. Test Vectors
+   13. Prototype Observations (Informative)
+   14. Appraisal by an Open-Source RATS Verifier
+   15. Security Considerations
+     15.1.  Evidence Freshness and Result Applicability Are Separate
+   16. Privacy Considerations
+   17. IANA Considerations
+   18. References
+     18.1.  Normative References
+     18.2.  Informative References
    Acknowledgements
    Author's Address
 
@@ -219,6 +222,48 @@ Table of Contents
    referenced by a separately defined integrity-protected digest.  It is
    not copied wholesale into every claim.
 
+5.1.  Relationship to the Implemented AEP Record Format
+
+   The AEP Record that current implementations produce is a ZIP archive
+   identified by application/vnd.aep+zip.  Its entries, the bytes it
+   signs, its signature algorithm, and its verification steps are
+   described in [AEP-FORMAT], not in this document.  This document adds
+   no entry to that archive and does not change how it is verified.  To
+   check an AEP Record, an implementer needs [AEP-FORMAT]; this document
+   alone is not enough.  Four consequences follow.
+
+   Platform Evidence
+      The AEP Record has no entry for platform Evidence or for a digest
+      of it.  The binding to platform Evidence is the
+      aep_platform_evidence_ref claim of the AEP Evidence Claims-Set,
+      which is a separate payload (Section 7, item 2).  A Verifier that
+      checks only the AEP Record checks nothing about the platform
+      binding.
+
+   Claims
+      None of the claims in Section 6 is a member of the AEP Record
+      metadata, and none of the vectors published with [AEP-FORMAT]
+      carries one.  A profile that composes an AEP Record with platform
+      Evidence states, for each digest claim, the exact bytes it covers,
+      for example a named archive entry.  This revision does not fix
+      that mapping.
+
+   Signature
+      [AEP-FORMAT] specifies the AEP Record signature as RSASSA-
+      PKCS1-v1_5 with SHA-256 [RFC8017] over the exact bytes of the
+      canonical.bin entry, encoded in base64, with the verification key
+      carried as a PEM SubjectPublicKeyInfo.  That signature protects
+      the AEP Record.  It is not the protection mechanism of the AEP
+      Evidence Claims-Set, which Section 6 leaves to a complete profile.
+
+   Archive
+      [AEP-FORMAT] fixes the entry names, the rules for names, and size
+      limits.  It does not state which ZIP features a reader must
+      accept, such as compression methods, ZIP64 extensions, data
+      descriptors, or encryption.  Two readers can therefore disagree at
+      the first verification step about the same bytes.  A complete
+      profile needs to state these features.
+
 6.  Provisional AEP EAT Claim Vocabulary
 
    The surrounding EAT Claims-Set can use the iat, exp, eat_nonce, and
@@ -303,7 +348,7 @@ Table of Contents
       [I-D.kuehlewind-audit-architecture] proposes its own context-
       propagation fields, and this document does not restate them.  It
       is correlation context, not an authorisation decision, and it can
-      be identifying; see Section 15.
+      be identifying; see Section 16.
 
    The AEP Evidence Claims-Set MUST receive integrity protection that
    covers the action, authority, outcome, and platform references.  This
@@ -325,19 +370,20 @@ Table of Contents
    2.  The AEP Record and an EAT carrying the AEP Evidence Claims-Set
        are distinct payloads.  When an AEP Record is carried in a Record
        CMW, either standalone or as an entry of a Collection CMW,
-       application/vnd.aep+zip is the Record CMW's type value.  An EAT
-       whose Claims-Set carries the AEP Evidence claims is identified by
-       the applicable EAT media type defined by [RFC9782], such as
-       application/eat+cwt or application/eat+jwt; when carried in a
-       Record CMW, that media type is its type value.  A future complete
-       profile selects the EAT encoding and protection according to
-       [RFC9711].  A Collection CMW -- the RATS Conceptual Message
-       Wrapper [RFC9999] -- can group a platform-Evidence CMW entry with
-       a Record CMW entry carrying either the AEP Record or the EAT.
-       EAT submodules can carry a nested Claims-Set, nested token, or
-       Detached-Submodule-Digest; the last of these is a digest of a
-       detached Claims-Set and is not a generic digest wrapper for an
-       arbitrary AEP Record.
+       application/vnd.aep+zip is the Record CMW's type value;
+       Section 5.1 describes how that record relates to this document.
+       An EAT whose Claims-Set carries the AEP Evidence claims is
+       identified by the applicable EAT media type defined by [RFC9782],
+       such as application/eat+cwt or application/eat+jwt; when carried
+       in a Record CMW, that media type is its type value.  A future
+       complete profile selects the EAT encoding and protection
+       according to [RFC9711].  A Collection CMW -- the RATS Conceptual
+       Message Wrapper [RFC9999] -- can group a platform-Evidence CMW
+       entry with a Record CMW entry carrying either the AEP Record or
+       the EAT.  EAT submodules can carry a nested Claims-Set, nested
+       token, or Detached-Submodule-Digest; the last of these is a
+       digest of a detached Claims-Set and is not a generic digest
+       wrapper for an arbitrary AEP Record.
 
    3.  A Verifier -- or, following the layered Platform-Verifier /
        Workload-Verifier pattern of [I-D.ietf-rats-multi-verifier], a
@@ -395,7 +441,7 @@ Table of Contents
    This document proposes no projection of its own.  What follows is a
    report of the values one open-source Verifier returned when the
    platform-side experiment was exercised against it, as described in
-   Section 13:
+   Section 14:
 
    *  in the good state, the Verifier populated executables with the
       affirming value 2;
@@ -453,14 +499,30 @@ Table of Contents
    observable claim or adjacent record; it does not require disclosure
    of a model's internal reasoning.
 
-11.  Test Vectors
+11.  Grounded Use Case: A Statute That Asks for Evidence of a Human
+     Decision
+
+   Directive (EU) 2024/2831 [EU-PWD], Article 10(5), requires that a
+   decision to restrict, suspend or terminate a person's contractual
+   relationship or account be taken by a human being; Article 11 adds
+   written reasons and human review on request.  The Estonian
+   Platvormitöö seadus (adopted 18 November 2026, published as RT I,
+   05.12.2026, 1) [EE-PWA], § 12(6), prohibits taking such a decision
+   solely by an automated system.  A Relying Party, a labour
+   inspectorate or a court, asks for Evidence that a named natural
+   person, holding authority to override the system, took a decision the
+   system prepared, and when.  An AEP binds the system output, the
+   authorising principal, the human action and the outcome, so the
+   Verifier need not rely on the platform's operational log alone.
+
+12.  Test Vectors
 
    An implementation experiment should publish positive and negative
    vectors for at least the following cases.  The Verifier run described
-   in Section 13 exercises the platform-axis conditions of V2 and V3 and
+   in Section 14 exercises the platform-axis conditions of V2 and V3 and
    the good-state platform conditions of V1.  It does not exercise V4:
    the run submitted no stale replay, and the unmodified reference
-   scheme performed no nonce comparison, as Section 14.1 records.  The
+   scheme performed no nonce comparison, as Section 15.1 records.  The
    outcome-substitution case of V5, and V6 in its entirety, are
    specified here and are not claims about that run:
 
@@ -501,7 +563,18 @@ Table of Contents
    application decision.  A single boolean "valid" result is
    insufficient for cross-implementation diagnosis.
 
-12.  Prototype Observations (Informative)
+   The AEP Record vectors published with [AEP-FORMAT] do not yet meet
+   this requirement.  Each carries a boolean verdict and, for an invalid
+   vector, one diagnostic line that is not part of the contract.  They
+   cover the AEP Record only, not the composition cases V1 to V6 above.
+   A vector set for this composition names the expected layer of
+   rejection with a fixed value.  This revision suggests these values:
+   record-structure (archive and entries), record-integrity (canonical
+   bytes, digest, and signature), signer-identity, platform-evidence,
+   binding (a digest in the AEP Evidence Claims-Set does not match its
+   object), result-applicability, and application-policy.
+
+13.  Prototype Observations (Informative)
 
    The appraisal algorithms and evidence-scheme implementation are out
    of scope.  The prototype is retained only to show that the named
@@ -521,7 +594,7 @@ Table of Contents
    mechanism, not a hardware-rooted guarantee.  Details are in
    [ZENODO-AEP].
 
-13.  Appraisal by an Open-Source RATS Verifier
+14.  Appraisal by an Open-Source RATS Verifier
 
    To compare the platform-side result vocabulary against a real
    Attestation Result rather than a stand-in, the TPM Evidence and its
@@ -603,7 +676,7 @@ Table of Contents
    scheme used here did not enforce it, which motivates the freshness
    consideration below.
 
-14.  Security Considerations
+15.  Security Considerations
 
    Composition does not dissolve trust assumptions; it relocates them.
    The platform axis depends on the provenance and protection of the
@@ -624,14 +697,14 @@ Table of Contents
    MUST be detectable: the outcome digest must contribute to data
    covered by the platform Evidence's integrity protection.  A one-way
    AEP reference to platform Evidence alone does not establish that
-   property.  The feasibility note and the appraisal in Section 13
+   property.  The feasibility note and the appraisal in Section 14
    demonstrate the cryptographic binding in software-TPM emulation.
    Using a hardware TPM can strengthen key protection, but it still
    proves only that the supplied digest contributed to the quoted state;
    the truth of the action or external effect depends on the recorder
    and measurement path.
 
-14.1.  Evidence Freshness and Result Applicability Are Separate
+15.1.  Evidence Freshness and Result Applicability Are Separate
 
    The platform-side appraisal above surfaced a freshness observation
    worth recording for implementers.  A challenge-response transport
@@ -648,19 +721,28 @@ Table of Contents
    reference scheme nor the surrounding experiment compared the bound
    nonce against the session expected nonce.
 
-   Evidence freshness belongs in the Verifier's Appraisal Policy for
-   Evidence.  The idiomatic remedy has two small, separable pieces and
-   applies generally to any scheme whose Evidence carries an attester-
-   bound nonce in signed qualifying data: (1) the appraisal scheme
-   surfaces the attester-bound qualifying data (here,
-   TPMS_ATTEST.ExtraData) as an extracted claim, so that an appraisal
-   policy has a value to compare; and (2) the appraisal policy compares
-   that claim against the expected nonce retained for the session and
-   returns a contraindicated verdict when they differ.  If a deployment
-   cannot perform that comparison inside the Verifier, the outer
+   The observation was reported to the scheme's maintainers on 28 June
+   2026, acknowledged the following day, and fixed on 31 August 2026.
+   The fix compares the attester-bound qualifying data against the
+   session nonce inside the scheme's Evidence-integrity validation,
+   immediately after the signature check, and rejects a mismatch as bad
+   Evidence, in the same way the project's other schemes check
+   freshness.  A stale or replayed quote is therefore refused before any
+   appraisal policy is consulted, and no extracted claim is surfaced.
+
+   Either placement discharges the obligation, and this document does
+   not prefer one.  A scheme may reject a mismatched nonce during
+   Evidence-integrity validation, as the fix does; or it may surface the
+   attester-bound qualifying data as an extracted claim and let an
+   Appraisal Policy for Evidence compare it against the expected nonce
+   retained for the session.  RFC 9334 does not divide the
+   responsibility between those two points, so the choice is local
+   design rather than architecture.  What matters is that the comparison
+   happens somewhere on the path the Relying Party actually relies on.
+   If a deployment can perform it at neither point, the outer
    application must fail closed and record the compensating check rather
-   than silently treating the otherwise-affirming result as fresh.  This
-   is an observation about a community-maintained reference scheme, not
+   than treat an otherwise-affirming result as fresh.  This is an
+   observation about a community-maintained reference scheme, not about
    a deployed production trust service.
 
    The Relying Party has a separate freshness decision after the
@@ -675,7 +757,7 @@ Table of Contents
    therefore bounded by the weaker of the Evidence-appraisal window and
    the result/action-applicability window.
 
-15.  Privacy Considerations
+16.  Privacy Considerations
 
    The actor, on-behalf-of party, trace identifiers, action, mandate,
    outcome, platform identity, and timing can be identifying or
@@ -695,7 +777,7 @@ Table of Contents
    Relying Party should receive the underlying conversation or authority
    object.
 
-16.  IANA Considerations
+17.  IANA Considerations
 
    This document requests no IANA actions.
 
@@ -706,15 +788,16 @@ Table of Contents
    Tyche Institute.  Registration in the vendor tree records a name and
    the party that controls it.  It is not an IETF consensus action, and
    it implies no review of this document, nor of the format the name
-   identifies.
+   identifies.  That format is described in [AEP-FORMAT]; see
+   Section 5.1.
 
    If a future revision requests registered EAT claim labels for the
    provisional vocabulary of Section 6, the corresponding registrations
    would appear here.
 
-17.  References
+18.  References
 
-17.1.  Normative References
+18.1.  Normative References
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
@@ -751,7 +834,7 @@ Table of Contents
               Wrapper (CMW)", RFC 9999, DOI 10.17487/RFC9999, July 2026,
               <https://www.rfc-editor.org/info/rfc9999>.
 
-17.2.  Informative References
+18.2.  Informative References
 
    [I-D.ietf-rats-ar4si]
               Voit, E., Birkholz, H., Hardjono, T., Fossati, T., and V.
@@ -796,16 +879,43 @@ Table of Contents
               <https://datatracker.ietf.org/doc/html/draft-kuehlewind-
               audit-architecture-00>.
 
+   [RFC8017]  Moriarty, K., Ed., Kaliski, B., Jonsson, J., and A. Rusch,
+              "PKCS #1: RSA Cryptography Specifications Version 2.2",
+              RFC 8017, DOI 10.17487/RFC8017, November 2016,
+              <https://www.rfc-editor.org/info/rfc8017>.
+
+   [AEP-FORMAT]
+              Tyche Institute, "Implemented .aep package format", eatf-
+              verifier, docs/aep-format.md, commit 402defd2aa5f, 15
+              November 2026, <https://github.com/tyche-institute/eatf-
+              verifier/blob/402defd2aa5f3784104eed935767639af2675206/
+              docs/aep-format.md>.
+
    [ZENODO-AEP]
               Sokolov, A., "Hardware-rooted attestation for AI-agent
               evidence: composing IETF RATS with action evidence
               packages", July 2026,
               <https://doi.org/10.5281/zenodo.20818671>.
 
+   [EU-PWD]   European Parliament and Council of the European Union,
+              "Directive (EU) 2024/2831 of the European Parliament and
+              of the Council on improving working conditions in platform
+              work", OJ L 2024/2831, 11 November 2024,
+              <https://eur-lex.europa.eu/eli/dir/2024/2831/oj>.
+
+   [EE-PWA]   Riigikogu, "Platvormitöö seadus (Platform Work Act)",
+              Riigi Teataja RT I, 05.12.2026, 1, 18 November 2026,
+              <https://www.riigiteataja.ee/akt/105122026001>.
+
 Acknowledgements
 
    Thanks to the Veraison community for the discussion that prompted
-   this sketch.
+   this sketch.  The author thanks Yogesh Deshpande and Flavien Solt of
+   Project Veraison for the triage and fix of the freshness gap
+   described in Section 15.1.  Abdel Fane (OpenA2A) built a second AEP
+   Record verifier from the documents alone; his list of the places
+   where he had to guess led to Section 5.1 and to the last paragraph of
+   Section 12.
 
 Author's Address
 
