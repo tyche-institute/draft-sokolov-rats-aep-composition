@@ -23,7 +23,9 @@
        -07 states how this document relates to the implemented AEP Record format (new
        Section 5.1), adds a statute use case (new Section 11), records that the published
        AEP Record vectors do not yet meet the Section 12 requirement, and records the
-       upstream fix of the freshness gap in 15.1. -->
+       upstream fix of the freshness gap in 15.1.
+       -08 states the rule that assigns the layer of rejection, and the two failures that
+       name no layer, at the end of Section 12. -->
 <rfc xmlns:xi="http://www.w3.org/2001/XInclude" ipr="trust200902" docName="draft-sokolov-rats-aep-composition-latest" category="info" submissionType="IETF" version="3">
   <!-- xml2rfc v2v3 conversion 3.34.0 -->
   <front>
@@ -39,7 +41,7 @@
         <email>anton.sokolov@tyche.institute</email>
       </address>
     </author>
-    <date year="2026" month="December" day="5"/>
+    <date year="2026" month="December" day="7"/>
     <area>Security</area>
     <workgroup>Remote ATtestation ProcedureS (RATS)</workgroup>
     <keyword>attestation</keyword>
@@ -414,6 +416,13 @@ names the expected layer of rejection with a fixed value. This revision suggests
 signature), <tt>signer-identity</tt>, <tt>platform-evidence</tt>, <tt>binding</tt> (a digest in the AEP
 Evidence Claims-Set does not match its object), <tt>result-applicability</tt>, and
 <tt>application-policy</tt>.</t>
+      <t>The layer of rejection names what is wrong with the record, not the step that finds it. An entry that
+does not read in the form <xref target="AEP-FORMAT"/> gives it, including a metadata value that
+cannot be canonicalized, is <tt>record-structure</tt> at any step; <tt>record-integrity</tt> applies only
+when every entry reads and two of them disagree; and <tt>signer-identity</tt> applies only when the key reads but
+is not one the Verifier is given to trust. A Verifier that cannot finish a step because of its own error has
+not rejected the record and names no layer. The same holds when the key the Verifier is given to trust does
+not read as one PEM block: that is an error in the Verifier's input, not in the record.</t>
     </section>
     <section anchor="feasibility-note">
       <name>Prototype Observations (Informative)</name>
