@@ -4,8 +4,8 @@
 
 Remote ATtestation ProcedureS (RATS)                          A. Sokolov
 Internet-Draft                                           Tyche Institute
-Intended status: Informational                           5 December 2026
-Expires: 8 June 2027
+Intended status: Informational                           7 December 2026
+Expires: 10 June 2027
 
 
   Composing Application-Layer Action Evidence with Remote Attestation
@@ -48,7 +48,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 8 June 2027.
+   This Internet-Draft will expire on 10 June 2027.
 
 Copyright Notice
 
@@ -573,6 +573,18 @@ Table of Contents
    bytes, digest, and signature), signer-identity, platform-evidence,
    binding (a digest in the AEP Evidence Claims-Set does not match its
    object), result-applicability, and application-policy.
+
+   The layer of rejection names what is wrong with the record, not the
+   step that finds it.  An entry that does not read in the form
+   [AEP-FORMAT] gives it, including a metadata value that cannot be
+   canonicalized, is record-structure at any step; record-integrity
+   applies only when every entry reads and two of them disagree; and
+   signer-identity applies only when the key reads but is not one the
+   Verifier is given to trust.  A Verifier that cannot finish a step
+   because of its own error has not rejected the record and names no
+   layer.  The same holds when the key the Verifier is given to trust
+   does not read as one PEM block: that is an error in the Verifier's
+   input, not in the record.
 
 13.  Prototype Observations (Informative)
 

@@ -1059,7 +1059,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Sokolov</td>
-<td class="center">Expires 8 June 2027</td>
+<td class="center">Expires 10 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1072,12 +1072,12 @@ svg {
 <dd class="internet-draft">draft-sokolov-rats-aep-composition-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-05" class="published">5 December 2026</time>
+<time datetime="2026-12-07" class="published">7 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-08">8 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-10">10 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1122,7 +1122,7 @@ mechanisms or warrants a short document.<a href="#section-abstract-1" class="pil
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 8 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 10 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1717,6 +1717,13 @@ names the expected layer of rejection with a fixed value. This revision suggests
 signature), <code>signer-identity</code>, <code>platform-evidence</code>, <code>binding</code> (a digest in the AEP
 Evidence Claims-Set does not match its object), <code>result-applicability</code>, and
 <code>application-policy</code>.<a href="#section-12-4" class="pilcrow">¶</a></p>
+<p id="section-12-5">The layer of rejection names what is wrong with the record, not the step that finds it. An entry that
+does not read in the form <span>[<a href="#AEP-FORMAT" class="cite xref">AEP-FORMAT</a>]</span> gives it, including a metadata value that
+cannot be canonicalized, is <code>record-structure</code> at any step; <code>record-integrity</code> applies only
+when every entry reads and two of them disagree; and <code>signer-identity</code> applies only when the key reads but
+is not one the Verifier is given to trust. A Verifier that cannot finish a step because of its own error has
+not rejected the record and names no layer. The same holds when the key the Verifier is given to trust does
+not read as one PEM block: that is an error in the Verifier's input, not in the record.<a href="#section-12-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="feasibility-note">
